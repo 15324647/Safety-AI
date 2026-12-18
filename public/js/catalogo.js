@@ -1,6 +1,6 @@
 // =====================================================================
 //  CATALOGO RISCHI — SAIF Safety AI in the Field (demo)
-//  Fonte: "Scheda di raccolta contenuti safety" v12 (18/12/2026)
+//  Fonte: "Scheda di raccolta contenuti safety" v13 (18/12/2026)
 //
 //  Questo è l'UNICO file da modificare quando cambiano i contenuti.
 //  - I testi dei blocchi A, B, C, D, E compaiono nell'app (linguaggio da cantiere).
@@ -11,11 +11,11 @@
 //  Finché "verificato" è false, l'app mostra "Riferimento da verificare".
 // =====================================================================
 
-export const VERSIONE_CATALOGO = "Scheda contenuti v12";
+export const VERSIONE_CATALOGO = "Scheda contenuti v13";
 
-// --- Regole generali: gravità, priorità, SLA -------------------------
+// --- Regole generali: gravità, priorità, tempo di intervento -------------------------
 export const GRAVITA = {
-  alta:  { etichetta: "ALTO",  priorita: "Alta",  sla: "Immediato / entro 24h", ordine: 0,
+  alta:  { etichetta: "ALTO",  priorita: "Alta",  sla: "Immediato", ordine: 0,
            cosaSuccede: "Si ferma l'attività nell'area finché non è risolto" },
   media: { etichetta: "MEDIO", priorita: "Media", sla: "Entro 3 giorni", ordine: 1,
            cosaSuccede: "Si programma l'intervento in settimana" },
@@ -325,7 +325,7 @@ export const SCHEDE = [
         "nome": "Staffe, ferri o altri elementi fissi sporgenti",
         "descrizione": "Elemento fisso sporgente a terra nella zona di passaggio",
         "testoFoto": "Elemento sporgente sul percorso",
-        "requisito": "Come sopra",
+        "requisito": "I passaggi devono essere liberi da ostacoli; se non è possibile rimuoverli, gli ostacoli devono essere protetti e segnalati",
         "tipo": "Legge",
         "riferimento": {
           "testo": "D.Lgs. 81/08 art. 108, All. XXVIII",

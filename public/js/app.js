@@ -306,7 +306,7 @@ function vistaDettaglio() {
     <div class="sez arancio">
       <h4>👁️ Cosa si vede nella foto</h4>
       <p>${esc(r.cosaSiVede)}</p>
-      ${r.elementiMancanti.length ? `<div class="kv"><b style="color:var(--arancio)">Manca:</b> ${esc(r.elementiMancanti.join(", "))}</div>` : ""}
+      ${r.elementiMancanti.length ? `<div class="kv"><b style="color:var(--arancio)">Manca:</b> <b>${esc(r.elementiMancanti.join(", "))}</b></div>` : ""}
       ${r.elementiPresenti.length ? `<div class="kv"><b style="color:var(--arancio)">Presente:</b> ${esc(r.elementiPresenti.join(", "))}</div>` : ""}
       ${r.personaEsposta ? `<div class="kv"><b style="color:var(--alta)">Persona esposta al pericolo</b></div>` : ""}
       ${r.certezza === "verifica_necessaria" ? `<div class="kv"><span class="tag verifica">VERIFICA NECESSARIA</span> ${esc(r.richiestaFoto || "Scattare una foto più vicina o da un'altra angolazione.")}</div>` : ""}
@@ -315,11 +315,12 @@ function vistaDettaglio() {
 
   const suggerimento = `
     <div class="sez verde">
-      <h4>✅ Suggerimento AI</h4>
-      <p>${esc(r.suggerimento)}</p>
+      <h4>📋 Cosa chiede la norma</h4>
       <div class="kv"><b>Requisito:</b> ${esc(r.requisito)}</div>
       <div class="kv"><b>Tipo:</b> ${esc(r.tipo)}</div>
       <div class="kv"><b>Riferimento:</b> ${/verificare/i.test(r.riferimento) ? `<span class="rif-dav">${esc(r.riferimento)}</span>` : esc(r.riferimento)}</div>
+      <h4 style="margin-top:12px">✅ Cosa fare</h4>
+      <p>${esc(r.suggerimento)}</p>
     </div>`;
 
   const azioni = `
@@ -336,7 +337,7 @@ function vistaDettaglio() {
     <div class="statusrow">
       <div><b>Stato</b>${esc(r.stato)}</div>
       <div><b>Priorità</b><span style="color:var(--${r.gravita === "bassa" ? "bassa" : r.gravita})">${esc(r.priorita)}</span></div>
-      <div><b>SLA</b>${esc(r.sla)}</div>
+      <div><b>Tempo di intervento</b>${esc(r.sla)}</div>
     </div>`;
 
   return `${topbar("Dettaglio rilievo", `Scheda ${r.schedaN}`)}

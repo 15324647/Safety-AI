@@ -132,7 +132,7 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
       y += h;
     });
     y += 3;
-    testo("Il dettaglio di ogni rilievo (foto, requisito, suggerimento e azioni) è nelle pagine seguenti.", M, 8.5, COL.muted);
+    testo("Il dettaglio di ogni rilievo (foto, requisito, cosa fare e azioni) è nelle pagine seguenti.", M, 8.5, COL.muted);
   }
 
   // ---------- Schede rilievo ----------
@@ -171,15 +171,17 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
       ["Data e ora", fmt(f.ora)],
       ["Stato", r.stato],
       ["Priorità", r.priorita],
-      ["SLA", r.sla],
+      ["Tempo di intervento", r.sla],
       ["Esito AI", r.certezza === "verifica_necessaria" ? "Verifica necessaria" : "Rilevato con certezza"],
       ["Fuori servizio", r.fuoriServizio.attivo ? `Sì, dalle ${fmtOra(r.fuoriServizio.ora)}` : (r.fuoriServizio.proponi ? "Proposto, non attivato" : "Non previsto")],
     ];
     campi.forEach(([k, v]) => etichetta(k, v, xR, wR));
     y = Math.max(y0 + fh, y) + 6;
 
-    const blocco = (tit, colTit, righe) => {
-      spazio(12);
+    // altezza di un testo a capo, per non spezzare le sezioni corte tra due pagine
+    const alt = (t, size, width) => { doc.setFontSize(size); return doc.splitTextToSize(String(t ?? ""), width).length * size * 0.42; };
+    const blocco = (tit, colTit, righe, minimo = 12) => {
+      spazio(Math.min(minimo, H - 16 - M));
       doc.setDrawColor(...colTit); doc.setLineWidth(1.2); doc.line(M, y, M, y + 5);
       doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...colTit);
       doc.text(tit.toUpperCase(), M + 3, y + 4); y += 7;
@@ -189,15 +191,15 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
 
     blocco("Cosa si vede nella foto", COL.arancio, () => {
       testo(r.cosaSiVede, M + 3, 10, [26, 31, 38], "normal", CW - 3);
-      if (r.elementiMancanti.length) testo(`Manca: ${r.elementiMancanti.join(", ")}`, M + 3, 9.5, COL.muted, "normal", CW - 3);
+      if (r.elementiMancanti.length) testo(`Manca: ${r.elementiMancanti.join(", ")}`, M + 3, 10, [26, 31, 38], "bold", CW - 3);
       if (r.personaEsposta) testo("Persona esposta al pericolo", M + 3, 9.5, COL.alta, "bold", CW - 3);
-      if (r.certezza === "verifica_necessaria" && r.richiestaFoto) testo(`Verifica necessaria: ${r.richiestaFoto}`, M + 3, 9.5, COL.bassa, "normal", CW - 3);
+      if (r.certezza === "verifica_necessaria" && r.richiestaFoto) testo(`Verifica necessaria: ${r.richiestaFoto}`, M + 3, 9.5, COL.bassa, "bold", CW - 3);
     });
-    blocco("Requisito e suggerimento", COL.verde, () => {
+    blocco("Requisito e cosa fare", COL.verde, () => {
       etichetta("Requisito", r.requisito, M + 3, CW - 3);
       etichetta("Tipo", r.tipo, M + 3, CW - 3);
       etichetta("Riferimento normativo", r.riferimentoEsteso || r.riferimento, M + 3, CW - 3);
-      etichetta("Suggerimento per la messa in sicurezza", r.suggerimento, M + 3, CW - 3);
+      etichetta("Cosa fare per la messa in sicurezza", r.suggerimento, M + 3, CW - 3);
     });
     blocco("Azioni immediate", COL.blu, () => {
       r.azioni.forEach((a) => {
@@ -209,11 +211,11 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
         if (y - yy < 4.6) y = yy + 4.6;
         y += 0.6;
       });
-    });
+    }, 10 + r.azioni.reduce((s, a) => s + Math.max(4.6, alt(a.testo + (a.fatto ? "  (eseguita)" : ""), 10, CW - 9)) + 0.6, 0));
     if (r.fuoriServizio.proponi || r.fuoriServizio.attivo) {
       blocco("Fuori servizio", COL.alta, () => {
         testo(r.fuoriServizio.attivo ? `Area messa fuori servizio alle ${fmtOra(r.fuoriServizio.ora)}. ${r.fuoriServizio.messaggio}` : `Proposto: ${r.fuoriServizio.messaggio}. Non attivato dal verificatore.`, M + 3, 10, [26, 31, 38], "normal", CW - 3);
-      });
+      }, 10 + alt(r.fuoriServizio.messaggio + " Non attivato dal verificatore. Proposto:", 10, CW - 3));
     }
     if (r.nota) blocco("Nota del verificatore", COL.navy, () => testo(r.nota, M + 3, 10, [26, 31, 38], "normal", CW - 3));
   }

@@ -8,7 +8,7 @@ App dimostrativa per ispezioni di cantiere. Funziona su **iPhone e Android** dal
 
 | File / cartella | A cosa serve | Si tocca? |
 |---|---|---|
-| `public/js/catalogo.js` | **Tutti i contenuti safety** della scheda v12: banner, requisiti, riferimenti, azioni, fuori servizio, istruzioni per l'AI | **Sì**: è l'unico file da modificare quando cambiano i contenuti |
+| `public/js/catalogo.js` | **Tutti i contenuti safety** della scheda v13: banner, requisiti, riferimenti, azioni, fuori servizio, istruzioni per l'AI | **Sì**: è l'unico file da modificare quando cambiano i contenuti |
 | `api/analyze.js` | Funzione server: riceve la foto e la manda a Claude. Custodisce la chiave API | No |
 | `api/_prompt.js` | Costruisce le istruzioni per l'AI a partire dal catalogo | No |
 | `public/js/app.js` | Schermate dell'app | No |
@@ -61,7 +61,7 @@ Al primo scatto il telefono chiede il permesso per la fotocamera: rispondi **Con
 1. **Login**: verificatore, cantiere, area, codice di accesso.
 2. **Scatta foto** (oppure *Scegli dalla galleria*). L'analisi dura in genere 5-15 secondi.
 3. **Lista rilievi**: ordinati dal più grave al meno grave, al massimo 6 per foto.
-4. **Dettaglio**: banner, foto con testo rosso, cosa si vede, suggerimento con requisito e riferimento, azioni immediate da spuntare, fuori servizio, stato, priorità e SLA.
+4. **Dettaglio**: banner, foto con testo rosso, cosa si vede, cosa chiede la norma (requisito e riferimento), cosa fare, azioni immediate da spuntare, fuori servizio, stato, priorità e tempo di intervento.
    In basso: **Conferma**, **Modifica** (testo e nota), **Scarta**, **Altra foto**.
 5. **Chiudi ispezione e crea report**: note, firma col dito, **Crea PDF**, poi **Condividi** (mail, WhatsApp…) o **Scarica**.
 
