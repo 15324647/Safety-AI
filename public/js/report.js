@@ -52,7 +52,7 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
   const aree = [...new Set(foto.map((f) => f.area).filter(Boolean))].join(", ");
   const info = [
     ["Cantiere", sessione.cantiere],
-    ["Ispettore", sessione.ispettore],
+    ["Verificatore", sessione.ispettore],
     ["Inizio ispezione", fmt(sessione.inizio)],
     ["Aree", aree || "-"],
     ["Foto analizzate", String(foto.length)],
@@ -196,7 +196,7 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
     blocco("Requisito e suggerimento", COL.verde, () => {
       etichetta("Requisito", r.requisito, M + 3, CW - 3);
       etichetta("Tipo", r.tipo, M + 3, CW - 3);
-      etichetta("Riferimento", r.riferimento, M + 3, CW - 3);
+      etichetta("Riferimento normativo", r.riferimentoEsteso || r.riferimento, M + 3, CW - 3);
       etichetta("Suggerimento per la messa in sicurezza", r.suggerimento, M + 3, CW - 3);
     });
     blocco("Azioni immediate", COL.blu, () => {
@@ -212,20 +212,20 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
     });
     if (r.fuoriServizio.proponi || r.fuoriServizio.attivo) {
       blocco("Fuori servizio", COL.alta, () => {
-        testo(r.fuoriServizio.attivo ? `Area messa fuori servizio alle ${fmtOra(r.fuoriServizio.ora)}. ${r.fuoriServizio.messaggio}` : `Proposto: ${r.fuoriServizio.messaggio}. Non attivato dall'ispettore.`, M + 3, 10, [26, 31, 38], "normal", CW - 3);
+        testo(r.fuoriServizio.attivo ? `Area messa fuori servizio alle ${fmtOra(r.fuoriServizio.ora)}. ${r.fuoriServizio.messaggio}` : `Proposto: ${r.fuoriServizio.messaggio}. Non attivato dal verificatore.`, M + 3, 10, [26, 31, 38], "normal", CW - 3);
       });
     }
-    if (r.nota) blocco("Nota dell'ispettore", COL.navy, () => testo(r.nota, M + 3, 10, [26, 31, 38], "normal", CW - 3));
+    if (r.nota) blocco("Nota del verificatore", COL.navy, () => testo(r.nota, M + 3, 10, [26, 31, 38], "normal", CW - 3));
   }
 
   // ---------- Note e firma ----------
   nuovaPagina();
-  testo("Note dell'ispettore", M, 13, COL.navy, "bold"); y += 2;
+  testo("Note del verificatore", M, 13, COL.navy, "bold"); y += 2;
   if (note && note.trim()) testo(note, M, 10.5);
   else { for (let i = 0; i < 5; i++) { y += 8; doc.setDrawColor(...COL.line); doc.setLineWidth(0.3); doc.line(M, y, W - M, y); } }
   y += 14;
   spazio(50);
-  testo("Firma dell'ispettore", M, 11, COL.navy, "bold"); y += 2;
+  testo("Firma del verificatore", M, 11, COL.navy, "bold"); y += 2;
   if (firma) { doc.addImage(firma, "PNG", M, y, 80, 30, "firma", "FAST"); y += 32; }
   else { y += 22; }
   doc.setDrawColor(...COL.muted); doc.setLineWidth(0.3); doc.line(M, y, M + 80, y);
@@ -236,7 +236,7 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
   for (let p = 1; p <= tot; p++) {
     doc.setPage(p);
     doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...COL.muted);
-    doc.text("Rilievi generati con supporto AI: la valutazione e le decisioni restano dell'ispettore.", M, H - 8);
+    doc.text("Rilievi generati con supporto AI: la valutazione e le decisioni restano del verificatore.", M, H - 8);
     doc.text(`Pag. ${p}/${tot}`, W - M, H - 8, { align: "right" });
   }
 

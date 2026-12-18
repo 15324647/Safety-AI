@@ -8,7 +8,7 @@ App dimostrativa per ispezioni di cantiere. Funziona su **iPhone e Android** dal
 
 | File / cartella | A cosa serve | Si tocca? |
 |---|---|---|
-| `public/js/catalogo.js` | **Tutti i contenuti safety** della scheda v5: banner, requisiti, riferimenti, azioni, fuori servizio, istruzioni per l'AI | **Sì**: è l'unico file da modificare quando cambiano i contenuti |
+| `public/js/catalogo.js` | **Tutti i contenuti safety** della scheda v12: banner, requisiti, riferimenti, azioni, fuori servizio, istruzioni per l'AI | **Sì**: è l'unico file da modificare quando cambiano i contenuti |
 | `api/analyze.js` | Funzione server: riceve la foto e la manda a Claude. Custodisce la chiave API | No |
 | `api/_prompt.js` | Costruisce le istruzioni per l'AI a partire dal catalogo | No |
 | `public/js/app.js` | Schermate dell'app | No |
@@ -58,7 +58,7 @@ Al primo scatto il telefono chiede il permesso per la fotocamera: rispondi **Con
 
 ## 5. Come si usa
 
-1. **Login**: ispettore, cantiere, area, codice di accesso.
+1. **Login**: verificatore, cantiere, area, codice di accesso.
 2. **Scatta foto** (oppure *Scegli dalla galleria*). L'analisi dura in genere 5-15 secondi.
 3. **Lista rilievi**: ordinati dal più grave al meno grave, al massimo 6 per foto.
 4. **Dettaglio**: banner, foto con testo rosso, cosa si vede, suggerimento con requisito e riferimento, azioni immediate da spuntare, fuori servizio, stato, priorità e SLA.
@@ -73,10 +73,10 @@ Al primo scatto il telefono chiede il permesso per la fotocamera: rispondi **Con
 
 1. Su GitHub apri `public/js/catalogo.js` → icona matita ✏️.
 2. Modifica i testi tra virgolette.
-3. **Riferimenti normativi:** quando Piero conferma un riferimento, scrivilo in `testo` e cambia `verificato: false` in `verificato: true`. Finché è `false`, l'app mostra "Riferimento da verificare".
+3. **Riferimenti normativi:** ogni caso ha `testo` (forma breve, compare nell'app) ed `esteso` (riferimento completo, compare solo nel report PDF). Con `verificato: false` l'app mostra "Riferimento da verificare".
 4. **Commit changes**: Vercel ripubblica da solo in circa un minuto.
 
-Per **aggiungere un rischio** (righe 7 e 8 della tabella) basta copiare un blocco scheda nel catalogo e cambiarne numero, contenuti e codici caso: sia l'AI sia l'app lo prendono automaticamente.
+Per **aggiungere un rischio** (riga 8 della tabella) basta copiare un blocco scheda nel catalogo e cambiarne numero, contenuti e codici caso: sia l'AI sia l'app lo prendono automaticamente.
 
 ---
 
