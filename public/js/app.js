@@ -177,7 +177,7 @@ function vistaLogin() {
       <p class="motto">Scan the area,<br>Spot the hazards,<br>Eliminate the causes.</p>
     </div>
     <form id="fLogin" class="card" style="display:flex;flex-direction:column;gap:12px">
-      <div class="field"><label for="ispettore">Ispettore</label>
+      <div class="field"><label for="ispettore">Verificatore</label>
         <input id="ispettore" name="ispettore" required autocomplete="name" value="${esc(p.ispettore || "")}" placeholder="Nome e cognome"></div>
       <div class="field"><label for="cantiere">Cantiere</label>
         <input id="cantiere" name="cantiere" required value="${esc(p.cantiere || "")}" placeholder="Es. Residenza Via Roma 12"></div>
@@ -210,7 +210,7 @@ function vistaIspezione() {
   ${topbar("Ispezione in corso", s.cantiere, false)}
   <div class="page">
     <div class="card site-card">
-      <b>Ispettore</b><span>${esc(s.ispettore)}</span>
+      <b>Verificatore</b><span>${esc(s.ispettore)}</span>
       <b>Cantiere</b><span>${esc(s.cantiere)}</span>
       <b>Inizio</b><span>${esc(ora(new Date(s.inizio)))}</span>
     </div>
@@ -255,7 +255,7 @@ function vistaRisultati() {
     corpo = `<div class="esito-box warn"><b>Foto non idonea.</b><br>${esc(f.messaggio || "La foto non mostra un'area di lavoro. Scatta un'altra foto.")}</div>`;
   } else if (!f.rilievi.length) {
     corpo = `<div class="esito-box ok"><b>Nessuno dei rischi previsti rilevato in questa foto.</b><br>
-      <span class="muted">Questo non significa che l'area sia sicura: la verifica resta dell'ispettore.</span></div>`;
+      <span class="muted">Questo non significa che l'area sia sicura: la verifica resta del verificatore.</span></div>`;
   } else {
     corpo = `<h3 style="margin:2px 0 0;font-size:15px">${f.rilievi.length} ${f.rilievi.length === 1 ? "rilievo" : "rilievi"} · dal più grave</h3>` +
       f.rilievi.map((r, i) => `
@@ -277,7 +277,7 @@ function vistaRisultati() {
   <div class="page with-bar">
     <div class="foto-header"><img src="${f.dataUrl}" alt="Foto analizzata"></div>
     ${corpo}
-    <p class="disclaimer">L'app è un supporto: la valutazione e la decisione restano dell'ispettore.</p>
+    <p class="disclaimer">L'app è un supporto: la valutazione e la decisione restano del verificatore.</p>
   </div>
   <div class="bottombar two"><div class="inner">
     <button class="btn btn-secondary" data-act="home">Ispezione</button>
@@ -306,20 +306,21 @@ function vistaDettaglio() {
     <div class="sez arancio">
       <h4>👁️ Cosa si vede nella foto</h4>
       <p>${esc(r.cosaSiVede)}</p>
-      ${r.elementiMancanti.length ? `<div class="kv"><b style="color:var(--arancio)">Manca:</b> ${esc(r.elementiMancanti.join(", "))}</div>` : ""}
+      ${r.elementiMancanti.length ? `<div class="kv"><b style="color:var(--arancio)">Manca:</b> <b>${esc(r.elementiMancanti.join(", "))}</b></div>` : ""}
       ${r.elementiPresenti.length ? `<div class="kv"><b style="color:var(--arancio)">Presente:</b> ${esc(r.elementiPresenti.join(", "))}</div>` : ""}
       ${r.personaEsposta ? `<div class="kv"><b style="color:var(--alta)">Persona esposta al pericolo</b></div>` : ""}
       ${r.certezza === "verifica_necessaria" ? `<div class="kv"><span class="tag verifica">VERIFICA NECESSARIA</span> ${esc(r.richiestaFoto || "Scattare una foto più vicina o da un'altra angolazione.")}</div>` : ""}
-      ${r.nota ? `<div class="kv"><b style="color:var(--navy)">Nota ispettore:</b> ${esc(r.nota)}</div>` : ""}
+      ${r.nota ? `<div class="kv"><b style="color:var(--navy)">Nota verificatore:</b> ${esc(r.nota)}</div>` : ""}
     </div>`;
 
   const suggerimento = `
     <div class="sez verde">
-      <h4>✅ Suggerimento AI</h4>
-      <p>${esc(r.suggerimento)}</p>
+      <h4>📋 Cosa chiede la norma</h4>
       <div class="kv"><b>Requisito:</b> ${esc(r.requisito)}</div>
       <div class="kv"><b>Tipo:</b> ${esc(r.tipo)}</div>
       <div class="kv"><b>Riferimento:</b> ${/verificare/i.test(r.riferimento) ? `<span class="rif-dav">${esc(r.riferimento)}</span>` : esc(r.riferimento)}</div>
+      <h4 style="margin-top:12px">✅ Cosa fare</h4>
+      <p>${esc(r.suggerimento)}</p>
     </div>`;
 
   const azioni = `
@@ -336,7 +337,7 @@ function vistaDettaglio() {
     <div class="statusrow">
       <div><b>Stato</b>${esc(r.stato)}</div>
       <div><b>Priorità</b><span style="color:var(--${r.gravita === "bassa" ? "bassa" : r.gravita})">${esc(r.priorita)}</span></div>
-      <div><b>SLA</b>${esc(r.sla)}</div>
+      <div><b>Tempo di intervento</b>${esc(r.sla)}</div>
     </div>`;
 
   return `${topbar("Dettaglio rilievo", `Scheda ${r.schedaN}`)}
@@ -347,7 +348,7 @@ function vistaDettaglio() {
   <div class="meta">
     <div><b>Area</b>${esc(f.area || state.sessione.cantiere)}</div>
     <div><b>Data e ora</b>${esc(ora(new Date(f.ora)))}</div>
-    <div><b>Fonte</b>Foto ispettore</div>
+    <div><b>Fonte</b>Foto verificatore</div>
   </div>
   <div class="foto-wrap">
     <img src="${f.dataUrl}" alt="Foto del rilievo">
@@ -380,7 +381,7 @@ function vistaReport() {
   <div class="page">
     <div class="card site-card">
       <b>Cantiere</b><span>${esc(s.cantiere)}</span>
-      <b>Ispettore</b><span>${esc(s.ispettore)}</span>
+      <b>Verificatore</b><span>${esc(s.ispettore)}</span>
       <b>Data</b><span>${esc(ora())}</span>
       <b>Foto</b><span>${state.foto.length}</span>
       <b>Rilievi</b><span>${att.length}${fsAttivi ? ` · ${fsAttivi} fuori servizio` : ""}</span>
@@ -391,7 +392,7 @@ function vistaReport() {
       <div class="counter bassa"><span class="n">${c.bassa}</span><span class="l">Basso</span></div>
     </div>
     ${daValutare ? `<div class="esito-box warn">${daValutare} ${daValutare === 1 ? "rilievo è ancora" : "rilievi sono ancora"} da valutare. Nel report compariranno come "Da valutare". I rilievi scartati non compaiono.</div>` : ""}
-    <div class="field"><label for="note">Note dell'ispettore</label>
+    <div class="field"><label for="note">Note del verificatore</label>
       <textarea id="note" placeholder="Osservazioni generali, opere provvisionali messe in atto, persone informate…">${esc(state.note)}</textarea></div>
     <div class="field"><label>Firma</label>
       <div class="firma-wrap"><canvas id="firma"></canvas><button class="clear" data-act="cancellaFirma">Cancella</button><span class="ph">Firma con il dito</span></div></div>
@@ -517,7 +518,7 @@ function apriModifica(r) {
     <h3>Modifica rilievo</h3>
     <div class="field"><label>Descrizione</label><textarea id="mDesc">${esc(r.descrizione)}</textarea></div>
     <div class="field"><label>Testo sulla foto</label><input id="mFoto" value="${esc(r.testoFoto)}"></div>
-    <div class="field"><label>Nota dell'ispettore</label><textarea id="mNota" placeholder="Es. opere provvisionali messe in atto">${esc(r.nota)}</textarea></div>
+    <div class="field"><label>Nota del verificatore</label><textarea id="mNota" placeholder="Es. opere provvisionali messe in atto">${esc(r.nota)}</textarea></div>
     <div class="row"><button class="btn btn-secondary" id="mAnnulla">Annulla</button><button class="btn btn-primary" id="mSalva">Salva</button></div>
   </div>`;
   document.body.appendChild(bg);

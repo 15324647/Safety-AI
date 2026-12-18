@@ -52,7 +52,7 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
   const aree = [...new Set(foto.map((f) => f.area).filter(Boolean))].join(", ");
   const info = [
     ["Cantiere", sessione.cantiere],
-    ["Ispettore", sessione.ispettore],
+    ["Verificatore", sessione.ispettore],
     ["Inizio ispezione", fmt(sessione.inizio)],
     ["Aree", aree || "-"],
     ["Foto analizzate", String(foto.length)],
@@ -132,7 +132,7 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
       y += h;
     });
     y += 3;
-    testo("Il dettaglio di ogni rilievo (foto, requisito, suggerimento e azioni) è nelle pagine seguenti.", M, 8.5, COL.muted);
+    testo("Il dettaglio di ogni rilievo (foto, requisito, cosa fare e azioni) è nelle pagine seguenti.", M, 8.5, COL.muted);
   }
 
   // ---------- Schede rilievo ----------
@@ -171,15 +171,17 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
       ["Data e ora", fmt(f.ora)],
       ["Stato", r.stato],
       ["Priorità", r.priorita],
-      ["SLA", r.sla],
+      ["Tempo di intervento", r.sla],
       ["Esito AI", r.certezza === "verifica_necessaria" ? "Verifica necessaria" : "Rilevato con certezza"],
       ["Fuori servizio", r.fuoriServizio.attivo ? `Sì, dalle ${fmtOra(r.fuoriServizio.ora)}` : (r.fuoriServizio.proponi ? "Proposto, non attivato" : "Non previsto")],
     ];
     campi.forEach(([k, v]) => etichetta(k, v, xR, wR));
     y = Math.max(y0 + fh, y) + 6;
 
-    const blocco = (tit, colTit, righe) => {
-      spazio(12);
+    // altezza di un testo a capo, per non spezzare le sezioni corte tra due pagine
+    const alt = (t, size, width) => { doc.setFontSize(size); return doc.splitTextToSize(String(t ?? ""), width).length * size * 0.42; };
+    const blocco = (tit, colTit, righe, minimo = 12) => {
+      spazio(Math.min(minimo, H - 16 - M));
       doc.setDrawColor(...colTit); doc.setLineWidth(1.2); doc.line(M, y, M, y + 5);
       doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...colTit);
       doc.text(tit.toUpperCase(), M + 3, y + 4); y += 7;
@@ -189,15 +191,15 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
 
     blocco("Cosa si vede nella foto", COL.arancio, () => {
       testo(r.cosaSiVede, M + 3, 10, [26, 31, 38], "normal", CW - 3);
-      if (r.elementiMancanti.length) testo(`Manca: ${r.elementiMancanti.join(", ")}`, M + 3, 9.5, COL.muted, "normal", CW - 3);
+      if (r.elementiMancanti.length) testo(`Manca: ${r.elementiMancanti.join(", ")}`, M + 3, 10, [26, 31, 38], "bold", CW - 3);
       if (r.personaEsposta) testo("Persona esposta al pericolo", M + 3, 9.5, COL.alta, "bold", CW - 3);
-      if (r.certezza === "verifica_necessaria" && r.richiestaFoto) testo(`Verifica necessaria: ${r.richiestaFoto}`, M + 3, 9.5, COL.bassa, "normal", CW - 3);
+      if (r.certezza === "verifica_necessaria" && r.richiestaFoto) testo(`Verifica necessaria: ${r.richiestaFoto}`, M + 3, 9.5, COL.bassa, "bold", CW - 3);
     });
-    blocco("Requisito e suggerimento", COL.verde, () => {
+    blocco("Requisito e cosa fare", COL.verde, () => {
       etichetta("Requisito", r.requisito, M + 3, CW - 3);
       etichetta("Tipo", r.tipo, M + 3, CW - 3);
-      etichetta("Riferimento", r.riferimento, M + 3, CW - 3);
-      etichetta("Suggerimento per la messa in sicurezza", r.suggerimento, M + 3, CW - 3);
+      etichetta("Riferimento normativo", r.riferimentoEsteso || r.riferimento, M + 3, CW - 3);
+      etichetta("Cosa fare per la messa in sicurezza", r.suggerimento, M + 3, CW - 3);
     });
     blocco("Azioni immediate", COL.blu, () => {
       r.azioni.forEach((a) => {
@@ -209,23 +211,23 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
         if (y - yy < 4.6) y = yy + 4.6;
         y += 0.6;
       });
-    });
+    }, 10 + r.azioni.reduce((s, a) => s + Math.max(4.6, alt(a.testo + (a.fatto ? "  (eseguita)" : ""), 10, CW - 9)) + 0.6, 0));
     if (r.fuoriServizio.proponi || r.fuoriServizio.attivo) {
       blocco("Fuori servizio", COL.alta, () => {
-        testo(r.fuoriServizio.attivo ? `Area messa fuori servizio alle ${fmtOra(r.fuoriServizio.ora)}. ${r.fuoriServizio.messaggio}` : `Proposto: ${r.fuoriServizio.messaggio}. Non attivato dall'ispettore.`, M + 3, 10, [26, 31, 38], "normal", CW - 3);
-      });
+        testo(r.fuoriServizio.attivo ? `Area messa fuori servizio alle ${fmtOra(r.fuoriServizio.ora)}. ${r.fuoriServizio.messaggio}` : `Proposto: ${r.fuoriServizio.messaggio}. Non attivato dal verificatore.`, M + 3, 10, [26, 31, 38], "normal", CW - 3);
+      }, 10 + alt(r.fuoriServizio.messaggio + " Non attivato dal verificatore. Proposto:", 10, CW - 3));
     }
-    if (r.nota) blocco("Nota dell'ispettore", COL.navy, () => testo(r.nota, M + 3, 10, [26, 31, 38], "normal", CW - 3));
+    if (r.nota) blocco("Nota del verificatore", COL.navy, () => testo(r.nota, M + 3, 10, [26, 31, 38], "normal", CW - 3));
   }
 
   // ---------- Note e firma ----------
   nuovaPagina();
-  testo("Note dell'ispettore", M, 13, COL.navy, "bold"); y += 2;
+  testo("Note del verificatore", M, 13, COL.navy, "bold"); y += 2;
   if (note && note.trim()) testo(note, M, 10.5);
   else { for (let i = 0; i < 5; i++) { y += 8; doc.setDrawColor(...COL.line); doc.setLineWidth(0.3); doc.line(M, y, W - M, y); } }
   y += 14;
   spazio(50);
-  testo("Firma dell'ispettore", M, 11, COL.navy, "bold"); y += 2;
+  testo("Firma del verificatore", M, 11, COL.navy, "bold"); y += 2;
   if (firma) { doc.addImage(firma, "PNG", M, y, 80, 30, "firma", "FAST"); y += 32; }
   else { y += 22; }
   doc.setDrawColor(...COL.muted); doc.setLineWidth(0.3); doc.line(M, y, M + 80, y);
@@ -236,7 +238,7 @@ export async function generaPDF({ sessione, foto, rilievi, note, firma }) {
   for (let p = 1; p <= tot; p++) {
     doc.setPage(p);
     doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...COL.muted);
-    doc.text("Rilievi generati con supporto AI: la valutazione e le decisioni restano dell'ispettore.", M, H - 8);
+    doc.text("Rilievi generati con supporto AI: la valutazione e le decisioni restano del verificatore.", M, H - 8);
     doc.text(`Pag. ${p}/${tot}`, W - M, H - 8, { align: "right" });
   }
 

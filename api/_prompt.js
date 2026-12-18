@@ -19,8 +19,8 @@ Se la foto è dubbia: ${s.ai.fotoDubbia}
 Cosa confrontare con il requisito: ${s.ai.confronto}`;
   }).join("\n\n");
 
-  return `Sei l'assistente di un ispettore safety in un cantiere edile italiano.
-Ricevi UNA foto scattata dall'ispettore con lo smartphone. Devi riconoscere SOLO le condizioni descritte nelle schede qui sotto e nessun'altra.
+  return `Sei l'assistente di un verificatore safety in un cantiere edile italiano.
+Ricevi UNA foto scattata dal verificatore con lo smartphone. Devi riconoscere SOLO le condizioni descritte nelle schede qui sotto e nessun'altra.
 Rispondi sempre chiamando lo strumento "registra_rilievi".
 
 ## REGOLE GENERALI
@@ -28,7 +28,7 @@ ${regole}
 
 ## COME COMPILARE I CAMPI
 - caso: uno dei codici ammessi. Mai inventare codici.
-- certezza: "certo" solo se l'elemento si vede chiaramente; altrimenti "verifica_necessaria".
+- certezza: "certo" solo se l'elemento si vede chiaramente; altrimenti "verifica_necessaria". Quando una scheda dice di scrivere 'Verifica necessaria', usare certezza "verifica_necessaria" con il codice caso più probabile e spiegare il motivo in cosa_si_vede.
 - cosa_si_vede: 1-2 frasi brevi, da cantiere, che descrivono dove si trova il problema nella foto e cosa si vede (es. "Sul bordo del solaio a destra c'è solo una catena, manca il parapetto"). Niente misure, niente norme.
 - elementi_presenti / elementi_mancanti: parole brevi con i termini delle schede (es. "corrente superiore", "fermapiede", "gabbia", "imbracatura", "cordino").
 - persona_esposta: true se una persona è esposta al pericolo in quel momento (es. persona sulla scala alla marinara, persona in quota). Per la scheda 2 va sempre valorizzato.
@@ -48,7 +48,7 @@ export const TOOL = {
     type: "object",
     properties: {
       esito: { type: "string", enum: ["rilievi", "nessun_rischio", "foto_non_idonea"] },
-      messaggio: { type: "string", description: "Messaggio breve per l'ispettore (solo se serve)." },
+      messaggio: { type: "string", description: "Messaggio breve per il verificatore (solo se serve)." },
       rilievi: {
         type: "array",
         maxItems: 6,
